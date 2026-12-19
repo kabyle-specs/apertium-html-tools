@@ -65,7 +65,8 @@ RUN if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
         && autoreconf -fvi \
         && ./configure --prefix=/usr \
         && make -j"$(nproc)" \
-        && make install; \
+        && make install \
+        && cp -f "/opt/apertium-${lang}/modes/${lang}-morph.mode" "/opt/apertium-${lang}/modes/${lang}-disam.mode" "/opt/apertium-${lang}/modes/${lang}-gener.mode" /usr/share/apertium/modes/; \
       done; \
     fi
 

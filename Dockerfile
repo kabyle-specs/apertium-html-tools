@@ -52,6 +52,24 @@ RUN git clone https://github.com/athmanemokraoui/apertium-kab-eng.git \
     && make install
 
 # --------------------------------------------------
+# Build experimental Amazigh monolingual skeletons (ber)
+# Set --build-arg ENABLE_EXPERIMENTAL_BER=0 to disable.
+# --------------------------------------------------
+
+ARG ENABLE_EXPERIMENTAL_BER=1
+RUN if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
+      for lang in shy shi rif; do \
+        git clone --depth 1 "https://github.com/athmanemokraoui/apertium-${lang}.git" \
+          "/opt/apertium-${lang}" \
+        && cd "/opt/apertium-${lang}" \
+        && autoreconf -fvi \
+        && ./configure --prefix=/usr \
+        && make -j"$(nproc)" \
+        && make install; \
+      done; \
+    fi
+
+# --------------------------------------------------
 # Install latest Apertium APy
 # --------------------------------------------------
 
@@ -143,6 +161,15 @@ RUN set -eux; \
       echo "Kabyle to Breton pivot is available"; \
     else \
       echo "WARNING: No Kabyle to Breton route"; \
+    fi; \
+    \
+    if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
+      echo "===== Checking experimental ber analyzers & generators ====="; \
+      for lang in shy shi rif; do \
+        echo "Checking ${lang}-morph and ${lang}-gener"; \
+        curl --fail --silent http://127.0.0.1:2737/list?q=analyzers | grep -q "\"${lang}\""; \
+        curl --fail --silent http://127.0.0.1:2737/list?q=generators | grep -q "\"${lang}\""; \
+      done; \
     fi; \
     \
     BUILD_APY_URL=http://127.0.0.1:2737 yarn build --prod

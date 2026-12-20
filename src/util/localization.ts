@@ -48,7 +48,7 @@ const ttLang = (code: string, locale: string, strings: Record<string, Strings>):
     }
   }
 
-  const defaultNames = defaultStrings['@langNames'];
+    const defaultNames = defaultStrings['@langNames'];
   if (defaultNames) {
     const defaultName = defaultNames[code] || (alpha2Code && defaultNames[alpha2Code]);
     if (defaultName) {
@@ -56,7 +56,7 @@ const ttLang = (code: string, locale: string, strings: Record<string, Strings>):
     }
   }
 
-  return (alpha2Code && languages[alpha2Code]) || code;
+  return (alpha2Code && languages[alpha2Code]) || languages[code] || code;
 };
 
 export const useLocalization = (): { t: (id: string) => string; tLang: (code: string) => string } => {

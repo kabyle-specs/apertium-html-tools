@@ -70,6 +70,30 @@ RUN if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
       done; \
     fi
 
+
+# --------------------------------------------------
+# Build experimental Kabyle-Tachelhit hub pair (kab-shi / shi-kab)
+# --------------------------------------------------
+
+RUN if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
+      git clone --depth 1 https://github.com/athmanemokraoui/apertium-kab-shi.git \
+        /opt/apertium-kab-shi \
+      && mkdir -p /usr/share/apertium/apertium-kab-shi /usr/share/apertium/apertium-kab /usr/share/apertium/apertium-shi /usr/share/apertium/modes \
+      && cp -f /opt/apertium-kab/kab.prob /usr/share/apertium/apertium-kab/kab.prob \
+      && cp -f /opt/apertium-kab/kab.automorf.bin /opt/apertium-kab/kab.autogen.bin /usr/share/apertium/apertium-kab/ \
+      && cp -f /opt/apertium-shi/shi.automorf.bin /opt/apertium-shi/shi.rlx.bin /opt/apertium-shi/shi.autogen.bin /usr/share/apertium/apertium-shi/ \
+      && cd /opt/apertium-kab-shi \
+      && lt-comp lr apertium-kab-shi.kab-shi.dix /usr/share/apertium/apertium-kab-shi/kab-shi.autobil.bin \
+      && lt-comp rl apertium-kab-shi.kab-shi.dix /usr/share/apertium/apertium-kab-shi/shi-kab.autobil.bin \
+      && apertium-validate-transfer apertium-kab-shi.kab-shi.t1x \
+      && apertium-preprocess-transfer apertium-kab-shi.kab-shi.t1x /usr/share/apertium/apertium-kab-shi/kab-shi.t1x.bin \
+      && apertium-validate-transfer apertium-kab-shi.shi-kab.t1x \
+      && apertium-preprocess-transfer apertium-kab-shi.shi-kab.t1x /usr/share/apertium/apertium-kab-shi/shi-kab.t1x.bin \
+      && cp -f apertium-kab-shi.kab-shi.t1x apertium-kab-shi.shi-kab.t1x /usr/share/apertium/apertium-kab-shi/ \
+      && printf '%s\n' "lt-proc -w '/usr/share/apertium/apertium-kab/kab.automorf.bin' | apertium-tagger -g '/usr/share/apertium/apertium-kab/kab.prob' | apertium-pretransfer | lt-proc -b '/usr/share/apertium/apertium-kab-shi/kab-shi.autobil.bin' | apertium-transfer -b '/usr/share/apertium/apertium-kab-shi/apertium-kab-shi.kab-shi.t1x' '/usr/share/apertium/apertium-kab-shi/kab-shi.t1x.bin' | lt-proc -g '/usr/share/apertium/apertium-shi/shi.autogen.bin'" > /usr/share/apertium/modes/kab-shi.mode \
+      && printf '%s\n' "lt-proc -w '/usr/share/apertium/apertium-shi/shi.automorf.bin' | cg-proc -w '/usr/share/apertium/apertium-shi/shi.rlx.bin' | apertium-pretransfer | lt-proc -b '/usr/share/apertium/apertium-kab-shi/shi-kab.autobil.bin' | apertium-transfer -b '/usr/share/apertium/apertium-kab-shi/apertium-kab-shi.shi-kab.t1x' '/usr/share/apertium/apertium-kab-shi/shi-kab.t1x.bin' | lt-proc -g '/usr/share/apertium/apertium-kab/kab.autogen.bin'" > /usr/share/apertium/modes/shi-kab.mode; \
+    fi
+
 # --------------------------------------------------
 # Install latest Apertium APy
 # --------------------------------------------------
@@ -164,6 +188,12 @@ RUN set -eux; \
       echo "WARNING: No Kabyle to Breton route"; \
     fi; \
     \
+    if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
+      echo "===== Checking experimental kab-shi / shi-kab ====="; \
+      curl -fsS --get --data-urlencode 'langpair=kab|shi' --data-urlencode 'q=tameṭṭut' http://127.0.0.1:2737/translate | grep -q 'tamɣart'; \
+      curl -fsS --get --data-urlencode 'langpair=shi|kab' --data-urlencode 'q=tigmmi' http://127.0.0.1:2737/translate | grep -q 'axxam'; \
+      echo "OK: kab|shi and shi|kab live"; \
+    fi; \
     if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
       echo "===== Checking experimental ber analyzers & generators ====="; \
       for lang in shy shi rif; do \

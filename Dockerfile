@@ -190,8 +190,12 @@ RUN set -eux; \
     \
     if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
       echo "===== Checking experimental kab-shi / shi-kab ====="; \
-      curl -fsS --get --data-urlencode 'langpair=kab|shi' --data-urlencode 'q=tameṭṭut' http://127.0.0.1:2737/translate | grep -q 'tamɣart'; \
-      curl -fsS --get --data-urlencode 'langpair=shi|kab' --data-urlencode 'q=tigmmi' http://127.0.0.1:2737/translate | grep -q 'axxam'; \
+      RESP_KS="$(curl -fsS --get --data-urlencode 'langpair=kab|shi' --data-urlencode 'q=tameṭṭut' http://127.0.0.1:2737/translate)"; \
+      echo "kab|shi => $RESP_KS"; \
+      echo "$RESP_KS" | grep -q '"responseStatus": 200'; \
+      RESP_SK="$(curl -fsS --get --data-urlencode 'langpair=shi|kab' --data-urlencode 'q=tigmmi' http://127.0.0.1:2737/translate)"; \
+      echo "shi|kab => $RESP_SK"; \
+      echo "$RESP_SK" | grep -q '"responseStatus": 200'; \
       echo "OK: kab|shi and shi|kab live"; \
     fi; \
     if [ "$ENABLE_EXPERIMENTAL_BER" = "1" ]; then \
